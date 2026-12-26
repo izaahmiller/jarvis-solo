@@ -4,8 +4,8 @@
  "files": [
   {
    "name": "server.ps1",
-   "sha256": "04c8d6ec4e5cd6c7f66e105fec18f4e73cd31a35ffbd19df6a7752f917779095",
-   "size": 91758
+   "sha256": "36aec7579bb19df91f1569ffabdca41fa2e144d5b7daa6aeaa3c3d15f4cac4c8",
+   "size": 91743
   },
   {
    "name": "index.html",
