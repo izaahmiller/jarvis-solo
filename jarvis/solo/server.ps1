@@ -3,7 +3,7 @@
 # open sites/apps, volume, reminders, notifications, voice (talks to ears.ps1/mouth.ps1), screen hands, and a local data store.
 # Safety: every /api call needs the secret token baked into the app page, so no website can drive it.
 # No passwords, no money, no deleting his files: it can only write inside Documents\Jarvis.
-$SV=13
+$SV=14
 $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'
 $SEP=[IO.Path]::DirectorySeparatorChar
 $root=Join-Path (Join-Path $env:USERPROFILE 'Documents') 'Jarvis'; $app=Join-Path $root 'solo'; $dbd=Join-Path $root 'solo-db'; $bd=Join-Path $root 'brain'
@@ -126,6 +126,8 @@ function BigStart($k,$al,$in){ $exe=BigExe; if(-not $exe){ throw 'Claude is not 
  $a=@{FilePath=$exe;ArgumentList=$al;PassThru=$true;WorkingDirectory=$wsd;RedirectStandardInput=$if;RedirectStandardOutput=$of;RedirectStandardError=$ef}; if($env:OS -eq 'Windows_NT'){ $a.WindowStyle='Hidden' }
  try{ $p=Start-Process @a; $null=$p.Handle }finally{ foreach($n in $old.Keys){ [Environment]::SetEnvironmentVariable($n,$old[$n]) } }
  if($k -eq 'bg' -or $k -eq 'call'){ try{ $p.PriorityClass='BelowNormal' }catch{} }; $script:bigP[$k]=@{p=$p;at=(Get-Date);seen=(Get-Date)} }
+# an update restarts the engine, so it waits while he is thinking, on a shift or getting a call ready
+function BigBusy{ foreach($r in @($script:bigP.Values)){ try{ if(-not $r.p.HasExited){ return $true } }catch{} }; return $false }
 function BigStop($k){ $r=$script:bigP[$k]; if($r -and -not $r.p.HasExited){ if($env:OS -eq 'Windows_NT'){ & (Join-Path $env:WINDIR 'System32\taskkill.exe') /PID $r.p.Id /T /F 2>$null | Out-Null } else { try{ $r.p.Kill($true) }catch{ try{ $r.p.Kill() }catch{} } } }
  foreach($x in @($script:calls)){ if($x.k -eq $k){ $script:calls.Remove($x); try{ $x.c.Close() }catch{} } } }
 function BigTail($f,$from){ if(-not (Test-Path -LiteralPath $f)){ return @{text='';next=$from} }; $fs=New-Object IO.FileStream($f,[IO.FileMode]::Open,[IO.FileAccess]::Read,([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)); try{ $n=[math]::Min(4000000,$fs.Length-$from); if($n -le 0){ return @{text='';next=$from} }; [void]$fs.Seek($from,[IO.SeekOrigin]::Begin); $buf=New-Object byte[] $n; $g=$fs.Read($buf,0,$n) }finally{ $fs.Dispose() }
@@ -318,7 +320,7 @@ function Tick{
  foreach($k in @($script:jobP.Keys)){ try{ $p=$script:jobP[$k]; if(-not $p.HasExited -and ((Get-Date)-$p.StartTime).TotalMinutes -gt $(if($k -eq 'mind'){300}else{45})){ $p.Kill(); Audit 'B' ('ended a stuck '+$k+' job') 'done' } }catch{} }
  # the brain thinks at a lower priority, so his dialer, browser and this window never freeze while it works
  CalmWatch
- if(((Get-Date)-$script:startAt).TotalMinutes -ge 2 -and (UpDue) -and -not $script:updating){ $script:updating=$true; try{ UpdateCheck $false | Out-Null }catch{}; $script:updating=$false }
+ if(((Get-Date)-$script:startAt).TotalMinutes -ge 2 -and (UpDue) -and -not $script:updating -and -not (BigBusy)){ $script:updating=$true; try{ UpdateCheck $false | Out-Null }catch{}; $script:updating=$false }
  if(((Get-Date)-$script:startAt).TotalMinutes -ge 10 -and (Resting) -and (CleanDue) -and -not $script:cleaning){ $script:cleaning=$true; try{ Clean | Out-Null }catch{}; $script:cleaning=$false }
  try{ NightOpen }catch{}
  if(((Get-Date)-$script:startAt).TotalMinutes -ge 5 -and (Resting) -and (BackupDue)){ try{ Backup | Out-Null }catch{} }

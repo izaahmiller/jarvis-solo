@@ -4,7 +4,7 @@ $ErrorActionPreference='Continue'; $script:bad=0; tzutil /s 'Eastern Standard Ti
 $J=Join-Path $env:USERPROFILE 'Documents\Jarvis'; $S=Join-Path $J 'solo'; New-Item -ItemType Directory -Force $S,(Join-Path $J 'solo-db\bridge'),(Join-Path $J 'brain\mouth') | Out-Null
 $T='jarvis\solo\tests'; Copy-Item jarvis\solo\server.ps1,jarvis\solo\index.html,jarvis\learner\hands.ps1,jarvis\learner\mind.ps1,jarvis\learner\store.ps1 $S -Force; Copy-Item jarvis\train\jarvis-train.ipynb (Join-Path $S 'train.ipynb') -Force; Copy-Item jarvis\learner\ears.ps1,jarvis\learner\mouth.ps1 (Join-Path $J 'brain') -Force
 function Put($n,$t){ [IO.File]::WriteAllText((Join-Path $S $n),$t) }
-Put 'version.json' '{"v":13}'; Put 'mind-test.json' '{"base":"http://127.0.0.1:8097/kg"}'; Put 'store-test.json' '{"base":"http://127.0.0.1:8097/gr"}'; Put 'web-test.json' '{"base":"http://127.0.0.1:8098"}'
+Put 'version.json' '{"v":14}'; Put 'mind-test.json' '{"base":"http://127.0.0.1:8097/kg"}'; Put 'store-test.json' '{"base":"http://127.0.0.1:8097/gr"}'; Put 'web-test.json' '{"base":"http://127.0.0.1:8098"}'
 $env:EXPORT=Join-Path $env:TEMP 'export.json'; node "$T\fixture.js" $env:EXPORT; $env:MODELS=Join-Path $env:TEMP 'models.txt'
 $bin=Join-Path $env:TEMP 'fakebin'; New-Item -ItemType Directory -Force $bin | Out-Null; [IO.File]::WriteAllText((Join-Path $bin 'ollama.cmd'),"@node `"$((Resolve-Path "$T\fakeollama.js").Path)`" %*`r`n"); $env:PATH="$bin;$env:PATH"; $env:JARVIS_TEST='1'
 $td=Join-Path $env:TEMP 'pw'; New-Item -ItemType Directory -Force $td | Out-Null; Push-Location $td; cmd /c "npm init -y >nul 2>&1 & npm i playwright-core@1.56 --silent >nul 2>&1"; Pop-Location; $env:NODE_PATH=Join-Path $td 'node_modules'; $env:PW_CHANNEL='msedge'
