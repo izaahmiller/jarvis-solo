@@ -1,16 +1,16 @@
 {
- "v": 14,
+ "v": 15,
  "app": "Jarvis Solo",
  "files": [
   {
    "name": "server.ps1",
-   "sha256": "378c13019ea9d2762e576933a8f42c145193ae4aa7f9f61a5afdf7584eabf67d",
+   "sha256": "0f5654ec22200748a14652d924213423b1415faf99927f04e48b83ee344b961a",
    "size": 96412
   },
   {
    "name": "index.html",
-   "sha256": "a39e07bd0545f3c05eb9e5807359ba2a71852141420c36073e4124d74916bf1c",
-   "size": 555646
+   "sha256": "03812811f9f4773c57600f979a0eb021d0e733c209a89015034530b8cabef3c3",
+   "size": 555863
   },
   {
    "name": "hands.ps1",

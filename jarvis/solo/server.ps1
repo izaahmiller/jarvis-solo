@@ -3,7 +3,7 @@
 # open sites/apps, volume, reminders, notifications, voice (talks to ears.ps1/mouth.ps1), screen hands, and a local data store.
 # Safety: every /api call needs the secret token baked into the app page, so no website can drive it.
 # No passwords, no money, no deleting his files: it can only write inside Documents\Jarvis.
-$SV=14
+$SV=15
 $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'
 $SEP=[IO.Path]::DirectorySeparatorChar
 $root=Join-Path (Join-Path $env:USERPROFILE 'Documents') 'Jarvis'; $app=Join-Path $root 'solo'; $dbd=Join-Path $root 'solo-db'; $bd=Join-Path $root 'brain'
