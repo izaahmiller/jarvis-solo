@@ -1,0 +1,144 @@
+{
+ "at": "2026-12-24T20:00:00.000Z",
+ "importedUpTo": "2026-12-24T15:00:00.000Z",
+ "days": [
+  {
+   "date": "2026-12-23",
+   "dials": 120,
+   "contacts": 14,
+   "presentations": 3
+  },
+  {
+   "date": "2026-12-22",
+   "dials": 90,
+   "contacts": 8,
+   "presentations": 2
+  }
+ ],
+ "sales": [
+  {
+   "date": "2026-12-17",
+   "client": "Client A",
+   "carrier": "Banner",
+   "monthly": 95.5
+  },
+  {
+   "date": "2026-12-17",
+   "client": "Client B",
+   "carrier": "TruStage",
+   "monthly": 76.0
+  },
+  {
+   "date": "2026-12-22",
+   "client": "Client C",
+   "carrier": "Mutual of Omaha",
+   "monthly": 143.38
+  }
+ ],
+ "followups": [
+  {
+   "name": "Matt",
+   "what": "recruit",
+   "due": "2027-01-20"
+  },
+  {
+   "name": "Gus",
+   "what": "callback",
+   "due": "2026-12-24"
+  }
+ ],
+ "stats": "Contact rate 10%.",
+ "home": "Lexington, KY",
+ "money": {
+  "bal": {
+   "amt": 3219,
+   "at": "2026-12-21"
+  },
+  "living": 1030,
+  "tax": 0,
+  "hold": 0,
+  "save": 0,
+  "bills": [
+   {
+    "name": "Rent (your half)",
+    "amt": 650,
+    "day": 1,
+    "from": "2027-02-01"
+   }
+  ],
+  "events": [
+   {
+    "name": "Convention flights and tickets",
+    "amt": 1068,
+    "date": "2026-12-28"
+   },
+   {
+    "name": "Convention food and rides",
+    "amt": 432,
+    "date": "2027-01-27"
+   }
+  ],
+  "checks": [
+   {
+    "src": "First two sales (Banner + TruStage)",
+    "amt": 1235.23,
+    "date": "2027-01-15"
+   }
+  ]
+ },
+ "rates": {
+  "contract": 0.8,
+  "advance": 0.75,
+  "avgPrem": 1029.36,
+  "avgCom": 617
+ },
+ "names": [
+  "pat",
+  "marcus",
+  "kris",
+  "kyle",
+  "joy",
+  "mia"
+ ],
+ "blocks": [
+  {
+   "date": "2026-12-22",
+   "at": "2026-12-22T18:00:00Z",
+   "hour": 13,
+   "dials": 60,
+   "contacts": 6,
+   "presentations": 2,
+   "sales": 1,
+   "ended": [
+    "BUSY",
+    "BUSY",
+    "COVERED"
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "at": "2026-12-22T21:00:00Z",
+   "hour": 16,
+   "dials": 60,
+   "contacts": 3,
+   "presentations": 0,
+   "ended": [
+    "BUSY"
+   ]
+  }
+ ],
+ "me": "sam",
+ "dates": [
+  {
+   "name": "Convention",
+   "date": "2027-01-27",
+   "end": "2027-01-30"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Gus callback at noon 12/25, veteran."
+  }
+ ],
+ "coach": "TRAINING NOTES: short, specific, real numbers, one clear next step."
+}

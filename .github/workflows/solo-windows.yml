@@ -1,0 +1,28 @@
+# Runs Jarvis Solo on a real Windows machine with Windows PowerShell 5.1, the same way the laptop does.
+name: Jarvis Solo on Windows
+on:
+  push:
+    branches: ['main','test/**']
+    paths: ['jarvis/**', '.github/workflows/solo-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: solo-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  start:
+    # runs when the commit message has [win] and a file listed above changed (an empty commit does nothing). Nothing goes live without a pass.
+    if: contains(github.event.head_commit.message, '[win')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(contains(github.event.head_commit.message, '[win:parts]') && '["parts"]' || contains(github.event.head_commit.message, '[win:quick]') && '["parts","full"]' || contains(github.event.head_commit.message, '[win:bench]') && '["bench"]' || contains(github.event.head_commit.message, '[win:brain]') && '["brain"]' || '["full","brain","soak","parts"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Start Solo and test it
+        shell: powershell
+        run: |
+          if("${{ matrix.mode }}" -eq "parts"){ powershell -NoProfile -ExecutionPolicy Bypass -File jarvis\solo\tests\win\parts.ps1; exit $LASTEXITCODE } elseif("${{ matrix.mode }}" -eq "bench"){ powershell -NoProfile -ExecutionPolicy Bypass -File jarvis\solo\tests\win\bench.ps1 } elseif("${{ matrix.mode }}" -eq "hands"){ powershell -NoProfile -ExecutionPolicy Bypass -File jarvis\solo\tests\win\hands.ps1 } else { powershell -NoProfile -ExecutionPolicy Bypass -File jarvis\solo\tests\win\start.ps1 -mode ${{ matrix.mode }}; exit $LASTEXITCODE }

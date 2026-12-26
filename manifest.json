@@ -1,0 +1,51 @@
+{
+ "v": 10,
+ "app": "Jarvis Solo",
+ "files": [
+  {
+   "name": "server.ps1",
+   "sha256": "04c8d6ec4e5cd6c7f66e105fec18f4e73cd31a35ffbd19df6a7752f917779095",
+   "size": 91758
+  },
+  {
+   "name": "index.html",
+   "sha256": "8c8cda54a1d7afaab67f6205e7850adc41ee4842918a203ee2220f33bde37ff4",
+   "size": 532457
+  },
+  {
+   "name": "hands.ps1",
+   "sha256": "a233b6c170d5739909f2f03c9e690ec336708248dc3bc4b719aaa6fce7d4fc35",
+   "size": 35178
+  },
+  {
+   "name": "ears.ps1",
+   "sha256": "a594c410074465e256758e585b9639aa6d29864282f976715c9d7ad8f52c1596",
+   "size": 26151
+  },
+  {
+   "name": "mouth.ps1",
+   "sha256": "9a84c57665f8c6403db4cc0533902b55c35c736f6cc29e1cc0ea42221288de3a",
+   "size": 10202
+  },
+  {
+   "name": "study.ps1",
+   "sha256": "32e183d46bcca4858c774eb5a2aca9f548985339c1bcd0738c24cc083b356a60",
+   "size": 21109
+  },
+  {
+   "name": "mind.ps1",
+   "sha256": "6eb435e5b7db601a98759250cda9eb1abc8f4c755513cbf4342c31e3094afd1b",
+   "size": 9572
+  },
+  {
+   "name": "store.ps1",
+   "sha256": "c8a643fc47257f1e88976bb4b4ecc5a53011c01904e0a4c4ff6338cac03b227e",
+   "size": 5653
+  },
+  {
+   "name": "train.ipynb",
+   "sha256": "ba98496d57685cb5d24a323f4495cdea21792d3058cdc3be4b7ce88dcd8ddd38",
+   "size": 17472
+  }
+ ]
+}
