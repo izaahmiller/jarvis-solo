@@ -3,7 +3,7 @@
 # open sites/apps, volume, reminders, notifications, voice (talks to ears.ps1/mouth.ps1), screen hands, and a local data store.
 # Safety: every /api call needs the secret token baked into the app page, so no website can drive it.
 # No passwords, no money, no deleting his files: it can only write inside Documents\Jarvis.
-$SV=12
+$SV=13
 $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'
 $SEP=[IO.Path]::DirectorySeparatorChar
 $root=Join-Path (Join-Path $env:USERPROFILE 'Documents') 'Jarvis'; $app=Join-Path $root 'solo'; $dbd=Join-Path $root 'solo-db'; $bd=Join-Path $root 'brain'
@@ -125,12 +125,12 @@ function BigStart($k,$al,$in){ $exe=BigExe; if(-not $exe){ throw 'Claude is not 
  $old=@{}; foreach($n in @('ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX')){ $v=[Environment]::GetEnvironmentVariable($n); if($v){ $old[$n]=$v; [Environment]::SetEnvironmentVariable($n,$null) } }
  $a=@{FilePath=$exe;ArgumentList=$al;PassThru=$true;WorkingDirectory=$wsd;RedirectStandardInput=$if;RedirectStandardOutput=$of;RedirectStandardError=$ef}; if($env:OS -eq 'Windows_NT'){ $a.WindowStyle='Hidden' }
  try{ $p=Start-Process @a; $null=$p.Handle }finally{ foreach($n in $old.Keys){ [Environment]::SetEnvironmentVariable($n,$old[$n]) } }
- if($k -eq 'bg'){ try{ $p.PriorityClass='BelowNormal' }catch{} }; $script:bigP[$k]=@{p=$p;at=(Get-Date);seen=(Get-Date)} }
+ if($k -eq 'bg' -or $k -eq 'call'){ try{ $p.PriorityClass='BelowNormal' }catch{} }; $script:bigP[$k]=@{p=$p;at=(Get-Date);seen=(Get-Date)} }
 function BigStop($k){ $r=$script:bigP[$k]; if($r -and -not $r.p.HasExited){ if($env:OS -eq 'Windows_NT'){ & (Join-Path $env:WINDIR 'System32\taskkill.exe') /PID $r.p.Id /T /F 2>$null | Out-Null } else { try{ $r.p.Kill($true) }catch{ try{ $r.p.Kill() }catch{} } } }
  foreach($x in @($script:calls)){ if($x.k -eq $k){ $script:calls.Remove($x); try{ $x.c.Close() }catch{} } } }
 function BigTail($f,$from){ if(-not (Test-Path -LiteralPath $f)){ return @{text='';next=$from} }; $fs=New-Object IO.FileStream($f,[IO.FileMode]::Open,[IO.FileAccess]::Read,([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)); try{ $n=[math]::Min(4000000,$fs.Length-$from); if($n -le 0){ return @{text='';next=$from} }; [void]$fs.Seek($from,[IO.SeekOrigin]::Begin); $buf=New-Object byte[] $n; $g=$fs.Read($buf,0,$n) }finally{ $fs.Dispose() }
  $e=[Array]::LastIndexOf($buf,[byte]10,[math]::Max(0,$g-1)); if($e -lt 0){ return @{text='';next=$from} }; return @{text=$U8.GetString($buf,0,$e+1);next=($from+$e+1)} }
-function Big($b){ $k=[string]$b.k; if($k -and $k -notmatch '^(fg|bg|auth|quick)$'){ throw 'bad run' }
+function Big($b){ $k=[string]$b.k; if($k -and $k -notmatch '^(fg|bg|call|auth|quick)$'){ throw 'bad run' }
  switch([string]$b.op){
   'find' { foreach($d in @($bgd,$wsd)){ New-Item -ItemType Directory -Force -Path $d | Out-Null }; return @{exe=[bool](BigExe);ws=$wsd;root=$root;home=$env:USERPROFILE;winget=[bool](Get-Command winget -CommandType Application -ErrorAction SilentlyContinue);inst=(InstallState)} }
   'auth' { BigStart 'auth' @('auth','status') ''; return @{started=$true} }
@@ -158,7 +158,7 @@ function Big($b){ $k=[string]$b.k; if($k -and $k -notmatch '^(fg|bg|auth|quick)$
   'stop' { BigStop $k; return @{ok=$true} }
   default { throw 'bad big op' } } }
 # the brain's own door: a one-time key per start, and nothing in here acts. It only writes a request down for the window
-function Mcp($c,$s,$path,$H,[byte[]]$body){ $k=$path.Substring(5); if($k -notmatch '^(fg|bg)$' -or [string]$H['authorization'] -cne ('Bearer '+$MTOK)){ Send $s 403 'text/plain' ($U8.GetBytes('no')); return }
+function Mcp($c,$s,$path,$H,[byte[]]$body){ $k=$path.Substring(5); if($k -notmatch '^(fg|bg|call)$' -or [string]$H['authorization'] -cne ('Bearer '+$MTOK)){ Send $s 403 'text/plain' ($U8.GetBytes('no')); return }
  $raw=$U8.GetString($body); $j=$raw | ConvertFrom-Json; $m=[string]$j.method; if($null -eq $j.id){ Send $s 202 'text/plain' (New-Object byte[] 0); return }
  $id=[string](ConvertTo-Json $j.id -Compress); $res=''
  switch($m){
