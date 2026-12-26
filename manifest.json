@@ -4,13 +4,13 @@
  "files": [
   {
    "name": "server.ps1",
-   "sha256": "3d2a60c2cc6c7625aff9c8d9d37788bb598d18d8ccc4acd4af302f0a4e32ac33",
-   "size": 94887
+   "sha256": "378c13019ea9d2762e576933a8f42c145193ae4aa7f9f61a5afdf7584eabf67d",
+   "size": 96412
   },
   {
    "name": "index.html",
-   "sha256": "0ae622a47515e6c4111bbc086da2399b90f7f231c1857adfcd707fe916117d68",
-   "size": 555908
+   "sha256": "a39e07bd0545f3c05eb9e5807359ba2a71852141420c36073e4124d74916bf1c",
+   "size": 555646
   },
   {
    "name": "hands.ps1",

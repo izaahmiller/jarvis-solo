@@ -547,6 +547,13 @@ function InstalledVer{ try{ return [int](([IO.File]::ReadAllText($verF)).TrimSta
 function UpBase{ $b=$UPBASE; $f=Join-Path $app 'update-source.json'; if(Test-Path $f){ try{ $x=[string](([IO.File]::ReadAllText($f)).TrimStart([char]0xFEFF) | ConvertFrom-Json).base; if($x -match '^https://raw\.githubusercontent\.com/[\w.-]+/[\w.-]+/[\w./-]+/$' -or $x -match '^http://127\.0\.0\.1:\d+/'){ $b=$x } }catch{} }; return $b }
 function Fetch($u){ try{ [Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor 3072 }catch{}
  $w=New-Object System.Net.WebClient; $w.Headers.Add('User-Agent','JarvisSolo'); $w.Headers.Add('Cache-Control','no-cache'); try{ return $w.DownloadData($u+'?t='+[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) }finally{ $w.Dispose() } }
+# one short note to his own phone, only after he said "connect my phone". The window has already taken names, numbers and health out of it
+$PHONEURL='https://ntfy.sh/'
+function PhoneSend($b){ $t=[string]$b.topic; if($t -notmatch '^jarvis-solo-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$'){ throw 'the phone code is not right' }; $m=[string]$b.text; if(-not $m){ throw 'nothing to send' }; if($m.Length -gt 600){ $m=$m.Substring(0,600) }
+ $u=$PHONEURL; $f=Join-Path $app 'phone-source.json'; if(Test-Path $f){ try{ $x=[string](([IO.File]::ReadAllText($f)).TrimStart([char]0xFEFF) | ConvertFrom-Json).base; if($x -match '^http://127\.0\.0\.1:\d+/$'){ $u=$x } }catch{} }
+ try{ [Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor 3072 }catch{}
+ $z=$U8.GetBytes((@{topic=$t;title='Jarvis Solo';message=$m;priority=$(if($b.quiet){2}else{4})} | ConvertTo-Json -Compress)); $r=[Net.WebRequest]::Create($u); $r.Method='POST'; $r.ContentType='application/json'; $r.UserAgent='JarvisSolo'; $r.Timeout=8000; $r.ReadWriteTimeout=8000
+ try{ $s=$r.GetRequestStream(); try{ $s.Write($z,0,$z.Length) }finally{ $s.Dispose() }; $a=$r.GetResponse(); $a.Close(); return @{ok=1} }catch{ $e=$_.Exception; while($e.InnerException){ $e=$e.InnerException }; $c=0; try{ $c=[int]$e.Response.StatusCode }catch{}; if($c -eq 429){ throw 'the notice service says too many notes for now' }; if($c){ throw ('the notice service said '+$c) }; throw 'could not reach the notice service' } }
 function Sha($bytes){ $h=[Security.Cryptography.SHA256]::Create(); try{ return (($h.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') }) -join '') }finally{ $h.Dispose() } }
 function UpSave($o){ try{ ($o | ConvertTo-Json -Compress -Depth 4) | Set-Content $updF -Encoding UTF8 }catch{} }
 function UpDue{ if(-not (Test-Path $updF)){ return $true }; try{ $j=([IO.File]::ReadAllText($updF)).TrimStart([char]0xFEFF) | ConvertFrom-Json; return ((Get-Date).ToUniversalTime()-([datetime]$j.at).ToUniversalTime()).TotalHours -ge 6 }catch{ return $true } }
@@ -606,6 +613,7 @@ function Api($name,$b){
  switch($name){
   'ping'   { return @{ok=$true;v=$SV;ver=(InstalledVer);user=$env:USERNAME} }
   'update' { return (UpdateCheck $true) }
+  'phone'  { return (PhoneSend $b) }
   'update_status' { $u=$null; try{ $u=([IO.File]::ReadAllText($updF)).TrimStart([char]0xFEFF) | ConvertFrom-Json }catch{}; return @{ver=(InstalledVer);last=$u} }
   'rollback' { return (Rollback) }
   'read'   { $f=SafePath $b.p; if(-not (Test-Path $f)){ return @{missing=$true} }; return @{text=[IO.File]::ReadAllText($f,$U8)} }
