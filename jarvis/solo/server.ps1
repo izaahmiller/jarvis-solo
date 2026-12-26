@@ -3,7 +3,7 @@
 # open sites/apps, volume, reminders, notifications, voice (talks to ears.ps1/mouth.ps1), screen hands, and a local data store.
 # Safety: every /api call needs the secret token baked into the app page, so no website can drive it.
 # No passwords, no money, no deleting his files: it can only write inside Documents\Jarvis.
-$SV=10
+$SV=11
 $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'
 $SEP=[IO.Path]::DirectorySeparatorChar
 $root=Join-Path (Join-Path $env:USERPROFILE 'Documents') 'Jarvis'; $app=Join-Path $root 'solo'; $dbd=Join-Path $root 'solo-db'; $bd=Join-Path $root 'brain'
@@ -107,8 +107,16 @@ function RunJob($k,$b){ $d=$HELPERS[$k]; $op=[string]$b.op; if($op -notmatch $d[
 # Every request it makes (a command, a file, a click) comes back through /mcp to the window, where the rules and his on-screen yes live.
 $bgd=Join-Path $dbd 'big'; $wsd=Join-Path $root 'workshop'; $MTOK=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
 $script:bigP=@{}; $script:calls=New-Object System.Collections.ArrayList; $script:callN=0; $script:held=$null
-function BigExe{ $c=@(); if($env:OS -eq 'Windows_NT'){ $c+=Join-Path $env:USERPROFILE '.local\bin\claude.exe'; if($env:LOCALAPPDATA){ $c+=Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\claude.exe' }; $g=Get-Command 'claude.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 } else { $g=Get-Command 'claude' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 }
+# Windows' installer makes a shortcut in Links only on some laptops. On the others the program stays in its own Packages folder and only the
+# saved PATH is changed, which an engine that is already running never sees. So all of those places are checked, every time.
+function BigExe{ $c=@(); if($env:OS -eq 'Windows_NT'){ $c+=Join-Path $env:USERPROFILE '.local\bin\claude.exe'; if($env:LOCALAPPDATA){ $c+=Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\claude.exe'; $c+=@(Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\Anthropic.ClaudeCode_*\claude.exe') -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }) }
+  foreach($w in 'User','Machine'){ foreach($d in ([string][Environment]::GetEnvironmentVariable('Path',$w)).Split(';')){ $d=[Environment]::ExpandEnvironmentVariables($d.Trim().Trim('"')); if($d -match '^[A-Za-z]:\\'){ $c+=$d.TrimEnd('\')+'\claude.exe' } } }; $g=Get-Command 'claude.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 } else { $g=Get-Command 'claude' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 }
  foreach($p in $c){ if(Test-Path -LiteralPath $p){ return $p } }; if($g){ return $g.Source }; return $null }
+# how the install is going, in the installer's own words, so the window can show it
+function InstallState{ $p=$script:inst; if(-not $p){ return $null }; $t=''; foreach($f in 'install.out','install.err'){ try{ $h=New-Object IO.FileStream((Join-Path $bgd $f),[IO.FileMode]::Open,[IO.FileAccess]::Read,([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)); try{ $r=New-Object IO.StreamReader($h,$U8); $t+=$r.ReadToEnd()+"`n" }finally{ $h.Dispose() } }catch{} }
+ $x=$p.HasExited; $m=[regex]::Matches($t,'(\d{1,3})\s?%|([\d.]+) ?([KMG]B) ?/ ?([\d.]+) ?([KMG]B)'); $n=''; if($m.Count){ $n=$m[$m.Count-1].Value }
+ $l=@($t -split '[\r\n]+' | ForEach-Object { ($_ -replace '[^\x20-\x7E]','').Trim() } | Where-Object { $_ -match '[A-Za-z]{3}' -and $_ -notmatch '[KMG]B ?/' }); $last=''; if($l.Count){ $last=[string]$l[-1]; if($last.Length -gt 220){ $last=$last.Substring(0,220) } }
+ return @{run=(-not $x);code=$(if($x){ $p.ExitCode }else{ 0 });far=$n;last=$last} }
 function BigStart($k,$al,$in){ $exe=BigExe; if(-not $exe){ throw 'Claude is not on this laptop yet' }
  foreach($d in @($bgd,$wsd)){ New-Item -ItemType Directory -Force -Path $d | Out-Null }
  $of=Join-Path $bgd ($k+'.out'); $ef=Join-Path $bgd ($k+'.err'); $if=Join-Path $bgd ($k+'.in'); foreach($f in @($of,$ef)){ Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }; [IO.File]::WriteAllText($if,[string]$in,$U8)
@@ -123,10 +131,10 @@ function BigTail($f,$from){ if(-not (Test-Path -LiteralPath $f)){ return @{text=
  $e=[Array]::LastIndexOf($buf,[byte]10,[math]::Max(0,$g-1)); if($e -lt 0){ return @{text='';next=$from} }; return @{text=$U8.GetString($buf,0,$e+1);next=($from+$e+1)} }
 function Big($b){ $k=[string]$b.k; if($k -and $k -notmatch '^(fg|bg|auth|quick)$'){ throw 'bad run' }
  switch([string]$b.op){
-  'find' { foreach($d in @($bgd,$wsd)){ New-Item -ItemType Directory -Force -Path $d | Out-Null }; return @{exe=[bool](BigExe);ws=$wsd;root=$root;home=$env:USERPROFILE;winget=[bool](Get-Command winget -CommandType Application -ErrorAction SilentlyContinue)} }
+  'find' { foreach($d in @($bgd,$wsd)){ New-Item -ItemType Directory -Force -Path $d | Out-Null }; return @{exe=[bool](BigExe);ws=$wsd;root=$root;home=$env:USERPROFILE;winget=[bool](Get-Command winget -CommandType Application -ErrorAction SilentlyContinue);inst=(InstallState)} }
   'auth' { BigStart 'auth' @('auth','status') ''; return @{started=$true} }
   # both of these open a window he can see. Windows' own installer gets the program; the sign-in page is Anthropic's
-  'install' { if(-not $b.ok){ throw 'installing needs his yes first' }; $w=Get-Command winget -CommandType Application -ErrorAction SilentlyContinue; if(-not $w){ throw 'the Windows app installer (winget) is not on this laptop' }; Start-Process 'winget' -ArgumentList @('install','--id','Anthropic.ClaudeCode','-e','--accept-source-agreements','--accept-package-agreements') | Out-Null; return @{started=$true} }
+  'install' { if(-not $b.ok){ throw 'installing needs his yes first' }; $w=Get-Command winget -CommandType Application -ErrorAction SilentlyContinue; if(-not $w){ throw 'the Windows app installer (winget) is not on this laptop' }; if($script:inst -and -not $script:inst.HasExited){ return @{started=$true} }; New-Item -ItemType Directory -Force -Path $bgd | Out-Null; $al=@('install','--id','Anthropic.ClaudeCode','-e','--accept-source-agreements','--accept-package-agreements'); $sp=@{FilePath='winget';ArgumentList=$al;PassThru=$true;RedirectStandardOutput=(Join-Path $bgd 'install.out');RedirectStandardError=(Join-Path $bgd 'install.err')}; if($env:OS -eq 'Windows_NT'){ $sp.WindowStyle='Hidden' }; $script:inst=Start-Process @sp; $null=$script:inst.Handle; return @{started=$true} }
   'login' { $x=BigExe; if(-not $x){ throw 'Claude is not on this laptop yet' }; Start-Process $x -ArgumentList @('auth','login','--claudeai') | Out-Null; return @{started=$true} }
   'ask' { if($script:bigP[$k] -and -not $script:bigP[$k].p.HasExited){ return @{busy=$true} }
    $al=@('-p','--output-format','stream-json','--verbose','--include-partial-messages','--setting-sources','""')
